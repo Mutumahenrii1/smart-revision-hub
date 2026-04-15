@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | Smart Revision Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="main-header">
+  <h2 class="logo"><span>Smart</span><span>Revision</span><span>Hub</span></h2>
+</header>
+
+<div class="form-box">
+  <h2>Create Account</h2>
+  <input id="email" type="email" placeholder="Email Address">
+  <input id="password" type="password" placeholder="Create Password">
+  <button id="regBtn" class="btn">Register</button>
+  <p id="msg"></p>
+  <p style="margin-top:15px;">Already verified? <a href="login.html">Login</a></p>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("regBtn").onclick = async () => {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("msg");
+
+  try {
+    const userCred = await createUserWithEmailAndPassword(auth, email, password);
+    
+    // 1. Send Verification Link
+    await sendEmailVerification(userCred.user);
+    
+    // 2. Setup Firestore Profile
+    await setDoc(doc(db, "users", userCred.user.uid), {
+      email: email,
+      role: "student",
+      score: 0
+    });
+
+    alert("Verification email sent! Check your inbox.");
+    window.location.href = "login.html";
+  } catch (e) {
+    msg.innerText = e.message;
+    msg.style.color = "red";
+  }
+};
+</script>
+
+</body>
+</html>

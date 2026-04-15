@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  
+  <header class="main-header">
+  <h2 class="logo">
+    <span>Smart</span><span>Revision</span><span>Hub</span>
+  </h2>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="revision.html">Quiz</a>
+    <a href="premium.html">Premium</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </nav>
+</header>
+
+<section class="content">
+<h2>Quiz: 4 × 4</h2>
+
+<button class="btn" onclick="check(12)">12</button>
+<button class="btn" onclick="check(16)">16</button>
+<button class="btn" onclick="check(20)">20</button>
+
+<p id="res"></p>
+</section>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+window.check = async (a) => {
+  if (a === 16) {
+    res.innerText = "Correct +10";
+
+    const u = auth.currentUser;
+    if (u) {
+      await updateDoc(doc(db, "users", u.uid), {
+        score: increment(10)
+      });
+    }
+
+  } else {
+    res.innerText = "Wrong";
+  }
+};
+</script>
+
+</body>
+</html>

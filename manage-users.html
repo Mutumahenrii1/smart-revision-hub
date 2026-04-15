@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Smart Revision Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo"><span>Smart</span><span>Revision</span><span>Hub</span></div>
+        <nav><a href="dashboard.html" style="color:white; text-decoration:none;">Dashboard</a></nav>
+    </header>
+
+    <main class="container">
+        <section class="card" style="margin-bottom: 30px; padding: 20px; background: #1e293b; border-radius: 12px;">
+            <h2 style="color: #facc15; margin-bottom: 15px;">Add New User</h2>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="email" id="newUserEmail" placeholder="Email Address" style="padding: 12px; flex: 2; border-radius: 8px; border: none;">
+                <input type="password" id="newUserPassword" placeholder="Password" style="padding: 12px; flex: 1; border-radius: 8px; border: none;">
+                <select id="newUserRole" style="padding: 12px; border-radius: 8px;">
+                    <option value="student">Student</option>
+                    <option value="tutor">Tutor</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <button id="btnCreateUser" class="btn" style="padding: 12px 20px;">Add User</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 style="color: #facc15;">Current Users</h2>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 20px; color: white;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 1px solid #334155;">
+                        <th style="padding: 10px;">Email</th>
+                        <th style="padding: 10px;">Role</th>
+                        <th style="padding: 10px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script type="module">
+        import { auth, db } from "./firebase.js";
+        import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { collection, doc, setDoc, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // --- Logic to Create Users ---
+        const btnCreate = document.getElementById("btnCreateUser");
+        btnCreate.addEventListener("click", async () => {
+            const email = document.getElementById("newUserEmail").value;
+            const pass = document.getElementById("newUserPassword").value;
+            const role = document.getElementById("newUserRole").value;
+
+            if (!email || !pass) return alert("Please fill in all fields.");
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    email: email,
+                    role: role,
+                    score: 0,
+                    lastLogin: serverTimestamp()
+                });
+                alert("Account created successfully!");
+                location.reload();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+
+        // --- Logic to Display and Manage Roles ---
+        const tableBody = document.getElementById("userTableBody");
+        onSnapshot(collection(db, "users"), (snap) => {
+            tableBody.innerHTML = "";
+            snap.forEach(userDoc => {
+                const userData = userDoc.data();
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td style="padding: 10px;">${userData.email}</td>
+                    <td style="padding: 10px;">
+                        <select onchange="updateRole('${userDoc.id}', this.value)">
+                            <option value="student" ${userData.role === 'student' ? 'selected' : ''}>Student</option>
+                            <option value="tutor" ${userData.role === 'tutor' ? 'selected' : ''}>Tutor</option>
+                            <option value="admin" ${userData.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                    </td>
+                    <td style="padding: 10px;">${userData.score || 0} pts</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        });
+
+        window.updateRole = async (uid, newRole) => {
+            try {
+                await updateDoc(doc(db, "users", uid), { role: newRole });
+                alert("Role updated!");
+            } catch (err) {
+                alert("Failed to update: " + err.message);
+            }
+        };
+    </script>
+</body>
+</html>

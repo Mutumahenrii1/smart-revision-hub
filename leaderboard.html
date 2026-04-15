@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Leaderboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  
+  <header class="main-header">
+  <h2 class="logo">
+    <span>Smart</span><span>Revision</span><span>Hub</span>
+  </h2>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="revision.html">Quiz</a>
+    <a href="premium.html">Premium</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </nav>
+</header>
+
+<section class="content">
+<h2>Leaderboard</h2>
+<div id="list"></div>
+</section>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const snap = await getDocs(
+  query(collection(db,"users"), orderBy("score","desc"), limit(10))
+);
+
+snap.forEach(u => {
+  const div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = `<b>${u.data().email}</b><br>Score: ${u.data().score}`;
+  list.appendChild(div);
+});
+</script>
+
+</body>
+</html>

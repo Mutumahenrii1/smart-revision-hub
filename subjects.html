@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects - Smart Revision Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo"><span>Smart</span><span>Revision</span><span>Hub</span></div>
+        <nav><a href="dashboard.html" style="color:white; text-decoration:none;">Dashboard</a></nav>
+    </header>
+
+    <section class="content" id="container">
+        <p style="color:white; text-align:center;">Loading materials...</p>
+    </section>
+
+    <script type="module">
+        import { db } from "./firebase.js";
+        import { collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const container = document.getElementById("container");
+
+        // Listens to the 'content' collection (lowercase as seen in your DB)
+        onSnapshot(query(collection(db, "content"), orderBy("createdAt", "desc")), (snap) => {
+            container.innerHTML = "";
+            
+            if (snap.empty) {
+                container.innerHTML = "<p style='color:white; text-align:center;'>No materials available.</p>";
+                return;
+            }
+
+            snap.forEach(doc => {
+                const item = doc.data();
+                const card = document.createElement("div");
+                card.className = "card";
+
+                // Handle visual display based on 'type' field
+                let mediaHTML = "";
+                if(item.type === "image") {
+                    mediaHTML = `<img src="${item.url}" style="width:100%; border-radius:8px; margin-top:10px;">`;
+                } else {
+                    mediaHTML = `<div style="padding:20px; background:#1e293b; border-radius:8px; margin-top:10px; text-align:center;">📄 PDF Document</div>`;
+                }
+
+                // Map data to UI using lowercase keys to match Firestore
+                card.innerHTML = `
+                    <h3 style="color:#facc15; margin:0;">${item.title || "Untitled Document"}</h3>
+                    <p style="font-size:0.8rem; color:#94a3b8; margin:5px 0;">${item.subject || "General"}</p>
+                    ${mediaHTML}
+                    <div style="margin-top:15px;">
+                        <a href="${item.url}" target="_blank" class="btn" style="display:block; text-align:center; text-decoration:none;">View / Download</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>

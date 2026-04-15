@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Premium</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  
+  <header class="main-header">
+  <h2 class="logo">
+    <span>Smart</span><span>Revision</span><span>Hub</span>
+  </h2>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="revision.html">Quiz</a>
+    <a href="premium.html">Premium</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </nav>
+</header>
+
+<section class="content">
+<h2>Premium Zone</h2>
+<p>Exclusive materials for premium users.</p>
+</section>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+onAuthStateChanged(auth, async (u) => {
+  if (!u || !u.emailVerified) location.href = "login.html";
+
+  const snap = await getDoc(doc(db, "users", u.uid));
+
+  if (snap.data().role !== "premium") {
+    alert("Premium required");
+    location.href = "dashboard.html";
+  }
+});
+</script>
+
+</body>
+</html>

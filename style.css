@@ -1,0 +1,137 @@
+/* UNIVERSAL RESET */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f4f7f9;
+  color: #333;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER & NAVIGATION */
+.main-header {
+  background-color: #000080; /* Navy Blue */
+  color: white;
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.logo span:nth-child(1) { color: #38bdf8; } /* Smart */
+.logo span:nth-child(2) { color: #facc15; } /* Revision */
+.logo span:nth-child(3) { color: #f97316; } /* Hub */
+
+nav a {
+  color: #e2e8f0;
+  text-decoration: none;
+  margin-left: 15px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+nav a:hover { color: #ffa500; }
+
+/* HERO SECTION */
+.hero {
+  background: linear-gradient(135deg, #1e3a8a, #000080);
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.hero p { opacity: 0.9; font-size: 1.1rem; }
+
+/* CONTENT GRID */
+.content {
+  flex: 1;
+  max-width: 1200px;
+  width: 90%;
+  margin: 30px auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+/* CARDS */
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid #e1e8ed;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.card h3 { color: #000080; margin-bottom: 10px; }
+
+/* FORMS */
+.form-box {
+  background: white;
+  max-width: 400px;
+  width: 90%;
+  margin: 50px auto;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-block;
+  background-color: #f97316; /* Hub Orange */
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+.btn:hover { background-color: #ea580c; }
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+/* RESPONSIVE STYLES */
+@media (max-width: 768px) {
+  .main-header { flex-direction: column; text-align: center; }
+  nav { margin-top: 15px; }
+  .hero h1 { font-size: 1.8rem; }
+  .content { grid-template-columns: 1fr; }
+}

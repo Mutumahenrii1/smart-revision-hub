@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="main-header">
+  <h2 class="logo">
+    <span>Smart</span><span>Revision</span><span>Hub</span>
+  </h2>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="revision.html">Quiz</a>
+    <a href="premium.html">Premium</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </nav>
+</header>
+
+<section class="content">
+
+  <h2>⚙️ Admin Control Panel</h2>
+
+  <p>
+    Manage users, upgrade accounts, and control platform access.
+    Only authorized admins can access this section.
+  </p>
+
+  <div id="users"></div>
+
+</section>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { collection, getDocs, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+onAuthStateChanged(auth, async (u) => {
+  if (!u) location.href = "login.html";
+
+  const me = await getDoc(doc(db,"users",u.uid));
+  if (me.data().role !== "admin") {
+    alert("Access denied");
+    location.href = "dashboard.html";
+  }
+
+  const snap = await getDocs(collection(db,"users"));
+
+  snap.forEach(x => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <p><b>${x.data().email}</b></p>
+      <p>Role: ${x.data().role}</p>
+      <button class="btn" onclick="makePremium('${x.id}')">Make Premium</button>
+    `;
+    users.appendChild(div);
+  });
+});
+
+window.makePremium = async (id) => {
+  await updateDoc(doc(db,"users",id), {
+    role: "premium"
+  });
+
+  alert("User upgraded!");
+  location.reload();
+};
+</script>
+
+</body>
+</html>

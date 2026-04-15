@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Upload | Smart Revision Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="main-header">
+    <h2 class="logo">Admin Panel</h2>
+    <nav><a href="dashboard.html" style="color:white; text-decoration:none;">← Dashboard</a></nav>
+</header>
+
+<section class="content">
+    <div class="card">
+        <h2>📤 Upload Material</h2>
+        <input id="title" type="text" placeholder="Lesson Title (e.g. Calculus Basics)">
+        <select id="subject" style="width:100%; padding:12px; margin:10px 0; border-radius:8px; background:#1e293b; color:white;">
+            <option value="Mathematics">Mathematics</option>
+            <option value="Business Studies">Business Studies</option>
+        </select>
+        <input type="file" id="file" style="margin:10px 0; color:white;">
+        <button id="uploadBtn" class="btn" style="background:#facc15; color:black; font-weight:bold;">Start Upload</button>
+        
+        <div id="progressArea" style="display:none; margin-top:20px;">
+            <p id="msg" style="color:white; margin-bottom:5px;">0%</p>
+            <div style="width:100%; background:#334155; height:10px; border-radius:5px;">
+                <div id="bar" style="width:0%; background:#4ade80; height:100%; border-radius:5px; transition:0.3s;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script type="module">
+import { auth, db, storage } from "./firebase.js";
+import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import { addDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("uploadBtn").onclick = () => {
+    const file = document.getElementById("file").files[0];
+    const title = document.getElementById("title").value.trim();
+    const subject = document.getElementById("subject").value;
+    const msg = document.getElementById("msg");
+    const bar = document.getElementById("bar");
+
+    if(!file || !title) return alert("Please select a file and enter a title.");
+
+    const storageRef = ref(storage, 'content/' + Date.now() + "_" + file.name);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    document.getElementById("progressArea").style.display = "block";
+
+    uploadTask.on('state_changed', 
+        (snap) => {
+            const p = (snap.bytesTransferred / snap.totalBytes) * 100;
+            bar.style.width = p + "%";
+            msg.innerText = "Uploading: " + Math.round(p) + "%";
+        },
+        (err) => { 
+            alert("Upload Failed: " + err.message);
+            console.error(err);
+        },
+        async () => {
+            const url = await getDownloadURL(uploadTask.snapshot.ref);
+            
+            // Detect file type for the student viewer
+            let type = "other";
+            if(file.type.includes("image")) type = "image";
+            else if(file.type.includes("video")) type = "video";
+            else if(file.type.includes("pdf")) type = "pdf";
+
+            await addDoc(collection(db, "content"), {
+                title, subject, url, type, createdAt: new Date()
+            });
+
+            msg.innerText = "✅ Successfully Uploaded!";
+            msg.style.color = "#4ade80";
+            setTimeout(() => location.reload(), 2000);
+        }
+    );
+};
+</script>
+</body>
+</html>

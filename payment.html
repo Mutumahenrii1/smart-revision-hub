@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Upgrade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="main-header">
+  <h2 class="logo"><span>Smart</span><span>Revision</span><span>Hub</span></h2>
+</header>
+
+<div class="form-box">
+  <h2>Upgrade to Premium</h2>
+  <p>Unlock all Mathematics and Business notes.</p>
+  <br>
+  <p><strong>Demo Price:</strong> KES 0.00</p>
+  <button id="demoPayBtn" class="btn">Confirm Demo Payment</button>
+  <p id="payStatus" style="margin-top:10px;"></p>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+document.getElementById("demoPayBtn").onclick = async () => {
+  const status = document.getElementById("payStatus");
+  const user = auth.currentUser;
+
+  if (!user) { alert("Please login first"); return; }
+
+  status.innerText = "Processing Demo Transaction...";
+  
+  try {
+    // UPDATING ROLE TO PREMIUM INSTANTLY
+    await updateDoc(doc(db, "users", user.uid), {
+      role: "premium"
+    });
+
+    status.innerHTML = "<b style='color:green;'>Payment Successful!</b>";
+    setTimeout(() => { window.location.href = "premium.html"; }, 1500);
+  } catch (e) {
+    status.innerText = "Error: " + e.message;
+  }
+};
+</script>
+
+</body>
+</html>

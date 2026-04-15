@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Smart Revision Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <h2 class="logo"><span>Smart</span><span>Revision</span><span>Hub</span></h2>
+</header>
+
+<div class="form-box">
+    <h2>Welcome Back</h2>
+    <p>Sign in to access your materials</p>
+
+    <input id="email" type="email" placeholder="Email Address" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+
+    <button id="loginBtn" class="btn">Login</button>
+
+    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+    <p><a href="#" id="resetBtn" style="color: #38bdf8; font-weight: bold; text-decoration: none;">Forgot Password?</a></p>
+    <p style="margin-top: 10px; color: #666;">New here? <a href="register.html" style="color: #f97316; text-decoration: none;">Create an account</a></p>
+    
+    <p id="msg" style="margin-top: 15px; font-size: 0.9rem;"></p>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+import { 
+    signInWithEmailAndPassword, 
+    sendPasswordResetEmail,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const msg = document.getElementById("msg");
+
+// --- 1. LOGIN LOGIC ---
+document.getElementById("loginBtn").onclick = async () => {
+    // .trim() removes accidental spaces at the start or end of the email
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        msg.innerText = "Please fill in both fields.";
+        msg.style.color = "red";
+        return;
+    }
+
+    msg.innerText = "Authenticating...";
+    msg.style.color = "white";
+
+    try {
+        // Force sign out first to ensure we aren't using an old/stale session
+        await signOut(auth);
+
+        const userCred = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCred.user;
+
+        // Check if the user has clicked the link in their email
+        if (!user.emailVerified) {
+            msg.innerHTML = "Verify your email first.<br><small>Check your inbox or spam folder.</small>";
+            msg.style.color = "orange";
+            // Sign them back out so they don't stay in a half-logged-in state
+            await signOut(auth);
+            return;
+        }
+
+        // Success! Record the login time in the database
+        await updateDoc(doc(db, "users", user.uid), {
+            lastLogin: new Date()
+        });
+
+        window.location.href = "dashboard.html";
+
+    } catch (e) {
+        console.error("Login Error Code:", e.code); // This helps you debug in the browser console
+        
+        if (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found') {
+            msg.innerText = "Incorrect email or password. Please try again.";
+        } else if (e.code === 'auth/too-many-requests') {
+            msg.innerText = "Too many failed attempts. Please wait a moment.";
+        } else {
+            msg.innerText = "Error: " + e.message;
+        }
+        msg.style.color = "red";
+    }
+};
+
+// --- 2. FORGOT PASSWORD LOGIC ---
+document.getElementById("resetBtn").onclick = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+        msg.innerText = "Enter your email above first.";
+        msg.style.color = "orange";
+        return;
+    }
+
+    try {
+        await sendPasswordResetEmail(auth, email);
+        alert("A password reset link has been sent to " + email);
+        msg.innerText = "Check your email for the reset link.";
+        msg.style.color = "green";
+    } catch (e) {
+        msg.innerText = "Could not send reset email: " + e.message;
+        msg.style.color = "red";
+    }
+};
+</script>
+
+</body>
+</html>
